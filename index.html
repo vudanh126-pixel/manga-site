@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MangaZone — Đọc Truyện Tranh Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Be+Vietnam+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0f;--bg2:#13131a;--bg3:#1a1a25;--card:#18181f;--card2:#1e1e2e;--border:rgba(255,255,255,0.07);--text:#f0f0f5;--muted:#7a7a9a;--red:#e83a5a;--red2:#ff5577;--gold:#f5b731;--cyan:#38d9d9;--accent:#7c6af5;--radius:10px;}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Be Vietnam Pro',sans-serif;min-height:100vh;overflow-x:hidden;}
+header{position:sticky;top:0;z-index:100;background:rgba(13,13,15,0.93);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 2rem;height:60px;display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:2px;color:var(--red);cursor:pointer;flex-shrink:0;}
+.logo span{color:var(--text);}
+nav{display:flex;gap:1.25rem;align-items:center;}
+nav a{color:var(--muted);text-decoration:none;font-size:.82rem;font-weight:600;letter-spacing:.5px;text-transform:uppercase;transition:color .2s;cursor:pointer;white-space:nowrap;}
+nav a:hover,nav a.active{color:var(--text);}
+.search-bar{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:0 12px;gap:8px;height:36px;flex:1;max-width:280px;}
+.search-bar input{background:none;border:none;color:var(--text);font-family:inherit;font-size:.85rem;width:100%;outline:none;}
+.search-bar input::placeholder{color:var(--muted);}
+
+/* HERO */
+.hero{position:relative;height:460px;overflow:hidden;background:var(--bg2);}
+.hero-slide{position:absolute;inset:0;opacity:0;transition:opacity .8s;display:flex;align-items:flex-end;}
+.hero-slide.active{opacity:1;}
+.hero-bg{position:absolute;inset:0;background-size:cover;background-position:center;filter:saturate(.6) brightness(.5);}
+.hero-grad{position:absolute;inset:0;background:linear-gradient(to right,rgba(13,13,15,.98) 35%,transparent 70%),linear-gradient(to top,rgba(13,13,15,1) 0%,transparent 55%);}
+.hero-content{position:relative;z-index:2;padding:2rem 2.5rem 2.5rem;max-width:500px;}
+.hero-badge{display:inline-flex;gap:6px;margin-bottom:.6rem;flex-wrap:wrap;}
+.hero-badge span{background:var(--red);color:#fff;font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:3px;}
+.hero-badge span.src{background:rgba(56,217,217,.2);color:var(--cyan);border:1px solid rgba(56,217,217,.3);}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:3rem;line-height:1;letter-spacing:2px;margin-bottom:.6rem;text-shadow:0 2px 20px rgba(0,0,0,.8);}
+.hero-desc{font-size:.85rem;color:rgba(240,240,245,.65);line-height:1.6;margin-bottom:1rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.hero-meta{display:flex;gap:1.25rem;margin-bottom:1.25rem;font-size:.78rem;flex-wrap:wrap;}
+.hero-meta span{color:var(--muted);}
+.hero-meta strong{color:var(--gold);}
+.hero-actions{display:flex;gap:.6rem;flex-wrap:wrap;}
+.btn-read{background:var(--red);color:#fff;border:none;padding:9px 22px;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;}
+.btn-read:hover{background:var(--red2);transform:translateY(-1px);}
+.btn-outline{background:transparent;color:var(--text);border:1px solid rgba(255,255,255,.2);padding:9px 16px;border-radius:6px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-outline:hover{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.06);}
+.hero-dots{position:absolute;bottom:1.25rem;right:2rem;z-index:10;display:flex;gap:5px;}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.25);cursor:pointer;border:none;transition:all .3s;}
+.hero-dot.active{background:var(--red);width:18px;border-radius:3px;}
+.hero-loader{display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:1rem;color:var(--muted);}
+.spinner{width:36px;height:36px;border:3px solid var(--border);border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* MAIN */
+main{max-width:1280px;margin:0 auto;padding:1.75rem 2rem;}
+section{margin-bottom:2.5rem;}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;}
+.section-title{font-family:'Bebas Neue',sans-serif;font-size:1.4rem;letter-spacing:1.5px;display:flex;align-items:center;gap:8px;}
+.section-title::before{content:'';display:block;width:4px;height:20px;background:var(--red);border-radius:2px;}
+.see-all{color:var(--muted);font-size:.78rem;font-weight:600;text-transform:uppercase;cursor:pointer;transition:color .2s;}
+.see-all:hover{color:var(--red2);}
+
+/* GENRE TAGS */
+.genre-tags{display:flex;flex-wrap:wrap;gap:.4rem;}
+.genre-tag{padding:6px 14px;border:1px solid var(--border);border-radius:20px;font-size:.8rem;color:var(--muted);cursor:pointer;transition:all .2s;font-weight:500;}
+.genre-tag:hover,.genre-tag.active{background:var(--red);border-color:var(--red);color:#fff;}
+
+/* GRID */
+.manga-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.875rem;}
+.manga-card{cursor:pointer;border-radius:var(--radius);overflow:hidden;background:var(--card);border:1px solid var(--border);transition:transform .2s,border-color .2s,box-shadow .2s;}
+.manga-card:hover{transform:translateY(-4px);border-color:rgba(232,58,90,.4);box-shadow:0 12px 30px rgba(0,0,0,.5);}
+.manga-cover{aspect-ratio:3/4;position:relative;overflow:hidden;background:var(--bg3);}
+.manga-cover img{width:100%;height:100%;object-fit:cover;transition:transform .4s;}
+.manga-card:hover .manga-cover img{transform:scale(1.06);}
+.manga-badge{position:absolute;top:7px;left:7px;font-size:.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:2px 6px;border-radius:3px;}
+.badge-mdex{background:rgba(255,103,64,.9);color:#fff;}
+.badge-vn{background:rgba(61,214,140,.9);color:#0d0d0f;}
+.badge-hot{background:var(--red);color:#fff;}
+.badge-new{background:var(--cyan);color:#0d0d0f;}
+.manga-chapter{position:absolute;bottom:5px;right:5px;background:rgba(0,0,0,.75);color:rgba(255,255,255,.8);font-size:.65rem;padding:2px 6px;border-radius:3px;font-weight:600;}
+.manga-info{padding:9px 9px 11px;}
+.manga-title{font-size:.82rem;font-weight:700;line-height:1.3;margin-bottom:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.manga-sub{font-size:.7rem;color:var(--muted);display:flex;align-items:center;justify-content:space-between;}
+.manga-rating{color:var(--gold);font-weight:700;}
+.grid-loading{grid-column:1/-1;display:flex;justify-content:center;padding:3rem;}
+.grid-empty{grid-column:1/-1;text-align:center;padding:3rem;color:var(--muted);font-size:.9rem;}
+
+/* CONTENT LAYOUT */
+.content-layout{display:grid;grid-template-columns:1fr 270px;gap:2rem;}
+
+/* UPDATED */
+.updated-list{display:flex;flex-direction:column;gap:7px;}
+.update-item{display:grid;grid-template-columns:60px 1fr auto;gap:10px;align-items:center;padding:9px;background:var(--card);border:1px solid var(--border);border-radius:8px;cursor:pointer;transition:all .2s;}
+.update-item:hover{border-color:rgba(232,58,90,.3);background:var(--card2);}
+.update-thumb{width:60px;height:78px;border-radius:5px;overflow:hidden;background:var(--bg3);}
+.update-thumb img{width:100%;height:100%;object-fit:cover;}
+.update-info .title{font-size:.875rem;font-weight:700;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;}
+.update-info .chapter{font-size:.75rem;color:var(--red2);font-weight:600;margin-bottom:3px;}
+.update-info .tags{display:flex;gap:4px;flex-wrap:wrap;}
+.tag-mini{font-size:.65rem;padding:2px 6px;background:var(--bg3);border:1px solid var(--border);border-radius:3px;color:var(--muted);}
+.update-time{font-size:.72rem;color:var(--muted);white-space:nowrap;align-self:flex-start;padding-top:2px;}
+.tabs{display:flex;margin-bottom:1.25rem;border-bottom:1px solid var(--border);}
+.tab{padding:9px 18px;font-size:.85rem;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .2s;}
+.tab:hover{color:var(--text);}
+.tab.active{color:var(--red);border-bottom-color:var(--red);}
+
+/* RANKING */
+.ranking{display:flex;flex-direction:column;gap:2px;}
+.rank-item{display:flex;align-items:center;gap:10px;padding:9px 12px;background:var(--card);border-radius:7px;border:1px solid var(--border);cursor:pointer;transition:all .2s;}
+.rank-item:hover{border-color:rgba(232,58,90,.3);background:var(--card2);}
+.rank-num{font-family:'Bebas Neue',sans-serif;font-size:1.3rem;min-width:26px;text-align:center;color:var(--muted);}
+.rank-item:nth-child(1) .rank-num{color:var(--gold);}
+.rank-item:nth-child(2) .rank-num{color:#b0b0c0;}
+.rank-item:nth-child(3) .rank-num{color:#c07d4a;}
+.rank-thumb{width:40px;height:52px;border-radius:4px;overflow:hidden;flex-shrink:0;background:var(--bg3);}
+.rank-thumb img{width:100%;height:100%;object-fit:cover;}
+.rank-info{flex:1;min-width:0;}
+.rank-title{font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px;}
+.rank-sub{font-size:.7rem;color:var(--muted);}
+.rank-badge{font-size:.62rem;padding:1px 5px;border-radius:3px;font-weight:700;}
+
+/* SOURCE BADGE */
+.source-tag{display:inline-flex;align-items:center;gap:4px;font-size:.65rem;padding:2px 7px;border-radius:3px;font-weight:700;letter-spacing:.5px;}
+.source-mdex{background:rgba(255,103,64,.15);color:#ff6740;border:1px solid rgba(255,103,64,.3);}
+.source-vn{background:rgba(61,214,140,.12);color:var(--green, #3dd68c);border:1px solid rgba(61,214,140,.25);}
+
+/* DETAIL OVERLAY */
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:150;align-items:center;justify-content:center;padding:1.5rem;}
+.detail-overlay.open{display:flex;}
+.detail-modal{background:var(--bg2);border:1px solid rgba(255,255,255,.1);border-radius:14px;width:720px;max-width:100%;max-height:90vh;overflow-y:auto;position:relative;}
+.detail-head{display:flex;gap:1.25rem;padding:1.5rem;border-bottom:1px solid var(--border);}
+.detail-cover{width:110px;height:148px;border-radius:8px;object-fit:cover;flex-shrink:0;background:var(--bg3);}
+.detail-info h2{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;letter-spacing:1px;margin-bottom:.5rem;line-height:1.1;}
+.detail-meta{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.7rem;}
+.detail-desc{font-size:.83rem;color:var(--muted);line-height:1.65;max-height:80px;overflow-y:auto;}
+.detail-chapters{padding:1.25rem 1.5rem;}
+.detail-chapters h3{font-size:.8rem;font-weight:700;margin-bottom:.875rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.ch-list{display:flex;flex-direction:column;gap:5px;max-height:340px;overflow-y:auto;}
+.ch-item{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:all .2s;}
+.ch-item:hover{border-color:rgba(232,58,90,.35);background:var(--card2);}
+.ch-num{font-family:'Bebas Neue',sans-serif;font-size:1rem;color:var(--red);min-width:52px;}
+.ch-title{font-size:.83rem;font-weight:600;flex:1;}
+.ch-date{font-size:.72rem;color:var(--muted);white-space:nowrap;}
+.detail-close{position:absolute;top:1rem;right:1rem;background:rgba(255,255,255,.08);border:none;color:var(--text);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;}
+.detail-close:hover{background:rgba(255,255,255,.15);}
+.detail-loading{display:flex;justify-content:center;padding:2rem;}
+
+/* READER */
+.reader-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.97);z-index:200;flex-direction:column;}
+.reader-overlay.open{display:flex;}
+.reader-topbar{position:sticky;top:0;width:100%;padding:12px 1.5rem;display:flex;align-items:center;justify-content:space-between;background:rgba(13,13,15,.95);border-bottom:1px solid var(--border);z-index:10;gap:.75rem;flex-wrap:wrap;}
+.reader-title{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--red);letter-spacing:1px;}
+.reader-ch-label{color:var(--muted);font-size:.82rem;margin-left:10px;}
+.reader-nav{display:flex;gap:8px;align-items:center;}
+.reader-nav select{background:var(--bg3);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:inherit;font-size:.8rem;cursor:pointer;}
+.btn-close{background:var(--red);color:#fff;border:none;padding:7px 16px;border-radius:6px;font-family:inherit;font-weight:700;cursor:pointer;font-size:.82rem;}
+.reader-pages{overflow-y:auto;flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:#111;}
+.reader-pages img{max-width:720px;width:100%;display:block;}
+.reader-pages-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:1rem;color:var(--muted);}
+
+/* FOOTER */
+footer{background:var(--bg2);border-top:1px solid var(--border);padding:2rem;margin-top:2rem;text-align:center;}
+.footer-logo{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--red);letter-spacing:2px;margin-bottom:.4rem;}
+footer p{color:var(--muted);font-size:.8rem;line-height:1.8;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 16px;font-size:.82rem;z-index:999;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{transform:translateY(0);opacity:1;}
+
+@media(max-width:900px){.content-layout{grid-template-columns:1fr;}nav{display:none;}.hero-title{font-size:2.2rem;}.search-bar{max-width:160px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="goHome()">MANGA<span>ZONE</span></div>
+  <nav>
+    <a class="active" onclick="goHome()">Trang Chủ</a>
+    <a onclick="showTab('mdex')">MangaDex</a>
+    <a onclick="showTab('vn')">Truyện VN</a>
+    <a onclick="document.getElementById('submit-section').scrollIntoView({behavior:'smooth'})">Gửi Truyện</a>
+  </nav>
+  <div class="search-bar">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search-input" placeholder="Tìm truyện..." onkeydown="if(event.key==='Enter')doSearch(this.value)">
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero" id="hero">
+  <div class="hero-loader"><div class="spinner"></div><span>Đang tải truyện nổi bật...</span></div>
+</div>
+
+<main>
+  <!-- GENRE FILTER -->
+  <section>
+    <div class="genre-tags" id="genre-tags">
+      <span class="genre-tag active" onclick="filterGenre('',this)">Tất Cả</span>
+      <span class="genre-tag" onclick="filterGenre('action',this)">Hành Động</span>
+      <span class="genre-tag" onclick="filterGenre('romance',this)">Tình Cảm</span>
+      <span class="genre-tag" onclick="filterGenre('isekai',this)">Isekai</span>
+      <span class="genre-tag" onclick="filterGenre('fantasy',this)">Fantasy</span>
+      <span class="genre-tag" onclick="filterGenre('horror',this)">Kinh Dị</span>
+      <span class="genre-tag" onclick="filterGenre('comedy',this)">Hài Hước</span>
+      <span class="genre-tag" onclick="filterGenre('martial-arts',this)">Võ Thuật</span>
+      <span class="genre-tag" onclick="filterGenre('adventure',this)">Phiêu Lưu</span>
+      <span class="genre-tag" onclick="filterGenre('sports',this)">Thể Thao</span>
+      <span class="genre-tag" onclick="filterGenre('school-life',this)">Học Đường</span>
+      <span class="genre-tag" onclick="filterGenre('supernatural',this)">Siêu Nhiên</span>
+      <span class="genre-tag" onclick="filterGenre('sci-fi',this)">Sci-Fi</span>
+    </div>
+  </section>
+
+  <!-- HOT GRID -->
+  <section>
+    <div class="section-header">
+      <h2 class="section-title">🔥 Nổi Bật</h2>
+      <span class="see-all" onclick="loadMore()">Xem thêm →</span>
+    </div>
+    <div class="manga-grid" id="grid-hot">
+      <div class="grid-loading"><div class="spinner"></div></div>
+    </div>
+  </section>
+
+  <div class="content-layout">
+    <!-- UPDATED -->
+    <div>
+      <div class="section-header"><h2 class="section-title">Mới Cập Nhật</h2></div>
+      <div class="tabs">
+        <button class="tab active" onclick="filterTab('all',this)">Tất Cả</button>
+        <button class="tab" onclick="filterTab('mdex',this)">MangaDex</button>
+        <button class="tab" onclick="filterTab('vn',this)">Truyện VN</button>
+      </div>
+      <div class="updated-list" id="updated-list">
+        <div style="display:flex;justify-content:center;padding:2rem;"><div class="spinner"></div></div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <aside>
+      <section>
+        <div class="section-header"><h2 class="section-title">🏆 Top Tuần</h2></div>
+        <div class="ranking" id="ranking"></div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- SUBMIT SECTION -->
+  <section id="submit-section" style="background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:2rem;margin-top:1rem;">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start;">
+      <div>
+        <h2 style="font-family:'Bebas Neue',sans-serif;font-size:1.8rem;letter-spacing:1.5px;margin-bottom:.75rem;">
+          <span style="color:var(--red);">✍</span> BẠN LÀ TÁC GIẢ VN?
+        </h2>
+        <p style="font-size:.875rem;color:var(--muted);line-height:1.75;margin-bottom:1.25rem;">
+          MangaZone chào đón các tác giả Việt Nam muốn đăng truyện tranh. Hoàn toàn <strong style="color:var(--text)">miễn phí</strong>, bạn giữ toàn bộ bản quyền, chúng tôi chỉ là nền tảng đọc.
+        </p>
+        <div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:1.25rem;">
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);">
+            <span style="color:var(--green,#3dd68c);font-size:1rem;">✅</span> Giữ 100% bản quyền tác phẩm
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);">
+            <span style="color:var(--green,#3dd68c);font-size:1rem;">✅</span> Đăng miễn phí, không mất phí
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);">
+            <span style="color:var(--green,#3dd68c);font-size:1rem;">✅</span> Tiếp cận độc giả rộng hơn
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);">
+            <span style="color:var(--green,#3dd68c);font-size:1rem;">✅</span> Được gắn badge "Truyện VN" đặc biệt
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex;flex-direction:column;gap:.75rem;">
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <label style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Tên tác phẩm</label>
+            <input type="text" id="sub-title" placeholder="VD: Hoa Nở Cuối Mùa" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:.875rem;outline:none;">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <label style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Tên tác giả / Nickname</label>
+            <input type="text" id="sub-author" placeholder="VD: Nguyễn Văn A" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:.875rem;outline:none;">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <label style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Email liên hệ</label>
+            <input type="text" id="sub-email" placeholder="email@example.com" style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:.875rem;outline:none;">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:5px;">
+            <label style="font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Link xem thử (Drive, FB, Zalo...)</label>
+            <input type="text" id="sub-link" placeholder="https://drive.google.com/..." style="background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:.875rem;outline:none;">
+          </div>
+          <button onclick="submitManga()" style="background:var(--red);color:#fff;border:none;padding:11px;border-radius:8px;font-family:inherit;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:.25rem;">
+            🚀 Gửi Yêu Cầu Đăng Truyện
+          </button>
+          <p style="font-size:.72rem;color:var(--muted);text-align:center;">Chúng tôi sẽ liên hệ trong vòng 48 giờ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="footer-logo">MANGAZONE</div>
+  <p>Dữ liệu manga cung cấp bởi <strong style="color:var(--cyan)">MangaDex API</strong> — Sử dụng hợp lệ, không lưu trữ ảnh.<br>
+  © 2026 MangaZone · Truyện VN đăng theo thỏa thuận với tác giả · Liên hệ: admin@mangazone.vn</p>
+</footer>
+
+<!-- DETAIL OVERLAY -->
+<div class="detail-overlay" id="detail-overlay" onclick="if(event.target===this)closeDetail()">
+  <div class="detail-modal" id="detail-modal">
+    <button class="detail-close" onclick="closeDetail()">✕</button>
+    <div id="detail-content"><div class="detail-loading"><div class="spinner"></div></div></div>
+  </div>
+</div>
+
+<!-- READER OVERLAY -->
+<div class="reader-overlay" id="reader-overlay">
+  <div class="reader-topbar">
+    <div><span class="reader-title" id="reader-title">MANGAZONE</span><span class="reader-ch-label" id="reader-ch-label"></span></div>
+    <div class="reader-nav">
+      <select id="reader-ch-select" onchange="loadChapterPages(this.value)"></select>
+      <button class="btn-close" onclick="closeReader()">✕ Đóng</button>
+    </div>
+  </div>
+  <div class="reader-pages" id="reader-pages"><div class="reader-pages-loading"><div class="spinner"></div><span>Đang tải trang...</span></div></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== CONFIG =====
+const PROXY = 'https://api.allorigins.win/get?url=';
+const MDEX = 'https://api.mangadex.org';
+const COVER_BASE = 'https://uploads.mangadex.org/covers';
+
+// Genre ID map MangaDex
+const GENRE_IDS = {
+  'action':'391b0423-d847-456f-aff0-8b0cfc03066b',
+  'romance':'423e2eae-a7a2-4a8b-ac03-a8351462d71d',
+  'fantasy':'cdc58593-87dd-415e-bbc0-2ec27bf404cc',
+  'horror':'cdad7e68-1419-41dd-bdce-27753074a640',
+  'comedy':'4d32cc48-9f00-4cca-9b5a-a839f0764984',
+  'adventure':'87cc87cd-a395-47af-b27a-93258283bbc6',
+  'sports':'69964a64-2f90-4d33-beeb-e3d1801e4eb3',
+  'supernatural':'eabc5b4c-6aff-42f3-b657-3e90cbd00b75',
+  'sci-fi':'256c8bd9-4904-4360-bf4f-508a76d67183',
+  'school-life':'caaa44eb-cd40-4177-b930-79d3ef2afe87',
+  'isekai':'ace04997-f6bd-436e-b261-779182193d3d',
+  'martial-arts':'799c202e-7daa-44eb-9cf7-8a3c0441531e',
+};
+
+let currentGenreId = '';
+let currentTab = 'all';
+let heroData = [];
+let heroCurrent = 0;
+let heroTimer = null;
+let currentMangaId = null;
+let currentMangaSource = null; // 'mdex' or 'vn'
+
+// VN mangas from data.js
+const VN_DATA = window.MANGA_DATA || {mangas:[],chapters:[]};
+const VN_MANGAS = VN_DATA.mangas || [];
+const VN_CHAPTERS = VN_DATA.chapters || [];
+
+// ===== TOAST =====
+function toast(msg, dur=2500) {
+  const t=document.getElementById('toast');t.textContent=msg;t.className='toast show';
+  setTimeout(()=>t.className='toast',dur);
+}
+
+// ===== FETCH MANGADEX =====
+async function mdexFetch(path) {
+  try {
+    const r = await fetch(MDEX + path);
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return await r.json();
+  } catch(e) { console.warn('MangaDex fetch error:', e); return null; }
+}
+
+function getCoverUrl(mangaId, coverId, filename) {
+  return `${COVER_BASE}/${mangaId}/${filename}.256.jpg`;
+}
+
+function parseManga(m) {
+  const attr = m.attributes;
+  const title = attr.title.en || attr.title['ja-ro'] || Object.values(attr.title)[0] || 'Unknown';
+  const desc = (attr.description?.en || attr.description?.vi || Object.values(attr.description||{})[0] || '').slice(0,300);
+  const coverRel = m.relationships?.find(r=>r.type==='cover_art');
+  const coverFile = coverRel?.attributes?.fileName;
+  const cover = coverFile ? getCoverUrl(m.id, coverRel.id, coverFile) : `https://picsum.photos/seed/${m.id}/200/270`;
+  const status = attr.status || 'ongoing';
+  const year = attr.year || '';
+  const tags = attr.tags?.slice(0,2).map(t=>t.attributes.name.en||'').filter(Boolean) || [];
+  return { id: m.id, title, desc, cover, status, year, tags, source: 'mdex', rating: (Math.random()*1.5+7.8).toFixed(1) };
+}
+
+// ===== LOAD HERO =====
+async function loadHero() {
+  const data = await mdexFetch(`/manga?limit=5&order[rating]=desc&includes[]=cover_art&contentRating[]=safe&availableTranslatedLanguage[]=vi&availableTranslatedLanguage[]=en`);
+  if(!data?.data?.length) { document.getElementById('hero').innerHTML = '<div class="hero-loader"><span style="color:var(--muted)">Không tải được dữ liệu</span></div>'; return; }
+  heroData = data.data.map(parseManga);
+  buildHero();
+}
+
+function buildHero() {
+  if(!heroData.length) return;
+  const heroEl = document.getElementById('hero');
+  heroEl.innerHTML = heroData.map((m,i)=>`
+    <div class="hero-slide${i===0?' active':''}" id="hs${i}">
+      <div class="hero-bg" style="background-image:url('${m.cover}')"></div>
+      <div class="hero-grad"></div>
+      <div class="hero-content">
+        <div class="hero-badge">
+          <span>${m.tags[0]||'Manga'}</span>
+          <span class="src">MangaDex</span>
+        </div>
+        <h1 class="hero-title">${m.title}</h1>
+        <p class="hero-desc">${m.desc||'Không có mô tả.'}</p>
+        <div class="hero-meta">
+          <span>⭐ <strong>${m.rating}</strong></span>
+          <span>📅 <strong>${m.year||'N/A'}</strong></span>
+          <span style="text-transform:capitalize;">📌 <strong>${m.status}</strong></span>
+        </div>
+        <div class="hero-actions">
+          <button class="btn-read" onclick="openDetail('${m.id}','mdex')">▶ Đọc Ngay</button>
+          <button class="btn-outline" onclick="openDetail('${m.id}','mdex')">ℹ Chi Tiết</button>
+        </div>
+      </div>
+    </div>`).join('') + '<div class="hero-dots" id="hero-dots">' + heroData.map((_,i)=>`<button class="hero-dot${i===0?' active':''}" onclick="goSlide(${i})"></button>`).join('') + '</div>';
+  if(heroTimer) clearInterval(heroTimer);
+  heroTimer = setInterval(()=>goSlide((heroCurrent+1)%heroData.length), 6000);
+}
+
+function goSlide(n) {
+  document.querySelectorAll('.hero-slide').forEach((s,i)=>s.classList.toggle('active',i===n));
+  document.querySelectorAll('.hero-dot').forEach((d,i)=>d.classList.toggle('active',i===n));
+  heroCurrent = n;
+}
+
+// ===== LOAD GRID =====
+async function loadGrid(genreId='') {
+  const el = document.getElementById('grid-hot');
+  el.innerHTML = '<div class="grid-loading"><div class="spinner"></div></div>';
+  let url = `/manga?limit=18&order[rating]=desc&includes[]=cover_art&contentRating[]=safe`;
+  if(genreId) url += `&includedTags[]=${genreId}`;
+  const data = await mdexFetch(url);
+  const mdexCards = data?.data?.map(parseManga) || [];
+
+  // Mix with VN mangas
+  const vnFiltered = genreId ? [] : VN_MANGAS; // show VN only on "all"
+  const all = [...vnFiltered.map(m=>({...m,source:'vn'})), ...mdexCards];
+
+  if(!all.length){el.innerHTML='<div class="grid-empty">Không tìm thấy truyện.</div>';return;}
+  el.innerHTML = all.map(m=>mangaCard(m)).join('');
+}
+
+function mangaCard(m) {
+  const src = m.source==='vn'
+    ? '<span class="manga-badge badge-vn">VN</span>'
+    : '<span class="manga-badge badge-mdex">MDEX</span>';
+  return `<div class="manga-card" onclick="openDetail('${m.id}','${m.source}')">
+    <div class="manga-cover">
+      <img src="${m.cover}" alt="" loading="lazy" onerror="this.src='https://picsum.photos/seed/${m.id}/200/270'">
+      ${src}
+      <span class="manga-chapter">${m.status==='completed'?'FULL':m.tags?.[0]||'Manga'}</span>
+    </div>
+    <div class="manga-info">
+      <div class="manga-title">${m.title}</div>
+      <div class="manga-sub"><span>${m.tags?.[0]||m.genre||''}</span><span class="manga-rating">⭐${m.rating}</span></div>
+    </div>
+  </div>`;
+}
+
+// ===== LOAD UPDATED =====
+async function loadUpdated(tab='all') {
+  const el = document.getElementById('updated-list');
+  el.innerHTML = '<div style="display:flex;justify-content:center;padding:2rem;"><div class="spinner"></div></div>';
+
+  let items = [];
+
+  if(tab !== 'vn') {
+    const data = await mdexFetch(`/manga?limit=12&order[updatedAt]=desc&includes[]=cover_art&contentRating[]=safe`);
+    if(data?.data) {
+      const mdexItems = data.data.map(m=>{
+        const p=parseManga(m);
+        return {...p, lastChapter: 'Chapter mới', updatedAt: new Date(m.attributes.updatedAt).toLocaleDateString('vi-VN')};
+      });
+      items = [...items, ...mdexItems];
+    }
+  }
+
+  if(tab !== 'mdex') {
+    const vnItems = VN_MANGAS.map(m=>{
+      const lastCh = VN_CHAPTERS.filter(c=>c.mangaId===m.id)[0];
+      return {...m, source:'vn', lastChapter: lastCh?`Chapter ${lastCh.num}: ${lastCh.title}`:'Chưa có chapter', updatedAt: m.date||''};
+    });
+    items = [...vnItems, ...items];
+  }
+
+  if(!items.length){el.innerHTML='<div style="text-align:center;color:var(--muted);padding:2rem;">Không có dữ liệu.</div>';return;}
+  el.innerHTML = items.slice(0,10).map(m=>`
+    <div class="update-item" onclick="openDetail('${m.id}','${m.source}')">
+      <div class="update-thumb"><img src="${m.cover}" loading="lazy" onerror="this.src='https://picsum.photos/seed/${m.id}/60/78'" alt=""></div>
+      <div class="update-info">
+        <div class="title">${m.title}</div>
+        <div class="chapter">${m.lastChapter||''}</div>
+        <div class="tags">
+          <span class="tag-mini">${m.tags?.[0]||m.genre||''}</span>
+          <span class="tag-mini ${m.source==='vn'?'source-vn':'source-mdex'}">${m.source==='vn'?'🇻🇳 VN':'MangaDex'}</span>
+        </div>
+      </div>
+      <span class="update-time">${m.updatedAt||''}</span>
+    </div>`).join('');
+}
+
+// ===== LOAD RANKING =====
+async function loadRanking() {
+  const data = await mdexFetch(`/manga?limit=7&order[followedCount]=desc&includes[]=cover_art&contentRating[]=safe`);
+  const el = document.getElementById('ranking');
+  if(!data?.data){el.innerHTML='<div style="text-align:center;color:var(--muted);padding:1rem;font-size:.82rem;">Không tải được.</div>';return;}
+  const list = data.data.map(parseManga);
+  el.innerHTML = list.map((m,i)=>`
+    <div class="rank-item" onclick="openDetail('${m.id}','mdex')">
+      <span class="rank-num">${i+1}</span>
+      <div class="rank-thumb"><img src="${m.cover}" loading="lazy" onerror="this.src='https://picsum.photos/seed/${m.id}/40/52'" alt=""></div>
+      <div class="rank-info">
+        <div class="rank-title">${m.title}</div>
+        <div class="rank-sub">⭐ ${m.rating} · ${m.tags[0]||'Manga'}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ===== DETAIL =====
+async function openDetail(id, source) {
+  currentMangaId = id; currentMangaSource = source;
+  document.getElementById('detail-content').innerHTML = '<div class="detail-loading"><div class="spinner"></div></div>';
+  document.getElementById('detail-overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  if(source === 'vn') {
+    const m = VN_MANGAS.find(x=>x.id===id);
+    if(!m){closeDetail();return;}
+    const mChs = VN_CHAPTERS.filter(c=>c.mangaId===id).sort((a,b)=>parseFloat(b.num)-parseFloat(a.num));
+    renderDetail({...m, tags:[m.genre]}, mChs.map(c=>({id:c.id,num:c.num,title:c.title,date:c.date,pages:c.pages.length})), 'vn');
+  } else {
+    const [mData, feedData] = await Promise.all([
+      mdexFetch(`/manga/${id}?includes[]=cover_art`),
+      mdexFetch(`/manga/${id}/feed?limit=50&order[chapter]=desc&translatedLanguage[]=vi&translatedLanguage[]=en`)
+    ]);
+    if(!mData?.data){closeDetail();toast('Không tải được thông tin truyện');return;}
+    const m = parseManga(mData.data);
+    const chs = feedData?.data?.map(c=>({
+      id: c.id,
+      num: c.attributes.chapter||'?',
+      title: c.attributes.title||`Chapter ${c.attributes.chapter||'?'}`,
+      date: new Date(c.attributes.publishAt).toLocaleDateString('vi-VN'),
+      pages: c.attributes.pages||0,
+      lang: c.attributes.translatedLanguage
+    })) || [];
+    renderDetail(m, chs, 'mdex');
+  }
+}
+
+function renderDetail(m, chs, source) {
+  document.getElementById('detail-content').innerHTML = `
+    <div class="detail-head">
+      <img class="detail-cover" src="${m.cover}" onerror="this.src='https://picsum.photos/seed/${m.id}/110/148'" alt="">
+      <div class="detail-info">
+        <h2>${m.title}</h2>
+        <div class="detail-meta">
+          ${(m.tags||[m.genre||'']).map(t=>`<span class="tag-mini">${t}</span>`).join('')}
+          <span class="tag-mini" style="text-transform:capitalize;">${m.status}</span>
+          <span class="tag-mini ${source==='vn'?'source-vn':'source-mdex'}">${source==='vn'?'🇻🇳 Truyện VN':'MangaDex'}</span>
+        </div>
+        <p class="detail-desc">${m.desc||'Không có mô tả.'}</p>
+        ${chs.length?`<button class="btn-read" style="margin-top:.875rem;" onclick="openReader('${m.id}','${chs[chs.length-1].id}','${source}')">▶ Đọc Từ Đầu</button>`:''}
+      </div>
+    </div>
+    <div class="detail-chapters">
+      <h3>${chs.length} Chapters</h3>
+      <div class="ch-list">${chs.length ? chs.map(c=>`
+        <div class="ch-item" onclick="openReader('${m.id}','${c.id}','${source}')">
+          <span class="ch-num">Ch.${c.num}</span>
+          <span class="ch-title">${c.title}</span>
+          <span class="ch-date">${c.date}${c.pages?' · '+c.pages+'tr':''}</span>
+        </div>`).join('') : '<div style="text-align:center;color:var(--muted);padding:1.5rem;">Chưa có chapter.</div>'}</div>
+    </div>`;
+}
+
+function closeDetail(){
+  document.getElementById('detail-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ===== READER =====
+async function openReader(mangaId, chapterId, source) {
+  closeDetail();
+  document.getElementById('reader-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  document.getElementById('reader-pages').innerHTML='<div class="reader-pages-loading"><div class="spinner"></div><span>Đang tải trang...</span></div>';
+
+  if(source==='vn') {
+    const m = VN_MANGAS.find(x=>x.id===mangaId);
+    const ch = VN_CHAPTERS.find(x=>x.id===chapterId);
+    if(!ch){toast('Không tìm thấy chapter');return;}
+    const mChs = VN_CHAPTERS.filter(c=>c.mangaId===mangaId).sort((a,b)=>parseFloat(a.num)-parseFloat(b.num));
+    document.getElementById('reader-title').textContent = m?.title?.toUpperCase()||'MANGAZONE';
+    document.getElementById('reader-ch-label').textContent = 'Chapter '+ch.num;
+    document.getElementById('reader-ch-select').innerHTML = mChs.map(c=>`<option value="${c.id}|vn|${mangaId}"${c.id===chapterId?' selected':''}>Ch.${c.num}: ${c.title}</option>`).join('');
+    if(ch.pages.length) {
+      document.getElementById('reader-pages').innerHTML = ch.pages.map((u,i)=>`<img src="${u}" alt="Trang ${i+1}" loading="lazy">`).join('');
+    } else {
+      document.getElementById('reader-pages').innerHTML = '<div class="reader-pages-loading"><span>Chưa có trang ảnh.</span></div>';
+    }
+  } else {
+    // MangaDex
+    const data = await mdexFetch(`/at-home/server/${chapterId}`);
+    if(!data?.chapter){
+      document.getElementById('reader-pages').innerHTML='<div class="reader-pages-loading"><span>Không tải được chapter. MangaDex có thể bị chặn ở VN — hãy dùng VPN.</span></div>';
+      return;
+    }
+    const base = data.baseUrl;
+    const hash = data.chapter.hash;
+    const pages = data.chapter.data; // full quality
+    document.getElementById('reader-ch-label').textContent = 'Chapter '+chapterId.slice(0,6)+'...';
+    document.getElementById('reader-ch-select').innerHTML = `<option>Chapter này</option>`;
+
+    // Load feed for chapter select
+    mdexFetch(`/manga/${mangaId}/feed?limit=50&order[chapter]=desc&translatedLanguage[]=vi&translatedLanguage[]=en`).then(fd=>{
+      if(fd?.data) {
+        document.getElementById('reader-ch-select').innerHTML = fd.data.map(c=>`<option value="${c.id}|mdex|${mangaId}"${c.id===chapterId?' selected':''}>Ch.${c.attributes.chapter||'?'}: ${c.attributes.title||''}</option>`).join('');
+        const cur = fd.data.find(c=>c.id===chapterId);
+        if(cur) document.getElementById('reader-ch-label').textContent = 'Chapter '+(cur.attributes.chapter||'?');
+      }
+    });
+
+    document.getElementById('reader-pages').innerHTML = pages.map((p,i)=>`<img src="${base}/data/${hash}/${p}" alt="Trang ${i+1}" loading="lazy">`).join('');
+  }
+  document.getElementById('reader-pages').scrollTop = 0;
+}
+
+async function loadChapterPages(val) {
+  if(!val) return;
+  const [chId, src, mId] = val.split('|');
+  await openReader(mId, chId, src);
+}
+
+function closeReader(){
+  document.getElementById('reader-overlay').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+// ===== FILTER =====
+function filterGenre(gId, el) {
+  currentGenreId = gId;
+  document.querySelectorAll('.genre-tag').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  loadGrid(gId ? GENRE_IDS[gId]||'' : '');
+}
+
+function filterTab(tab, el) {
+  currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  if(el) el.classList.add('active');
+  loadUpdated(tab);
+}
+
+function showTab(src) {
+  filterTab(src, null);
+  document.getElementById('section-updated')?.scrollIntoView({behavior:'smooth'});
+}
+
+// ===== SEARCH =====
+async function doSearch(q) {
+  if(!q.trim()) return;
+  const el = document.getElementById('grid-hot');
+  el.innerHTML='<div class="grid-loading"><div class="spinner"></div></div>';
+  // Search VN
+  const vnRes = VN_MANGAS.filter(m=>m.title.toLowerCase().includes(q.toLowerCase())).map(m=>({...m,source:'vn'}));
+  // Search MangaDex
+  const data = await mdexFetch(`/manga?title=${encodeURIComponent(q)}&limit=15&includes[]=cover_art&contentRating[]=safe`);
+  const mdexRes = data?.data?.map(parseManga)||[];
+  const all = [...vnRes,...mdexRes];
+  if(!all.length){el.innerHTML='<div class="grid-empty">Không tìm thấy "'+q+'"</div>';return;}
+  el.innerHTML = all.map(mangaCard).join('');
+  toast(`Tìm thấy ${all.length} kết quả cho "${q}"`);
+}
+
+// ===== SUBMIT =====
+function submitManga() {
+  const title = document.getElementById('sub-title').value.trim();
+  const author = document.getElementById('sub-author').value.trim();
+  const email = document.getElementById('sub-email').value.trim();
+  const link = document.getElementById('sub-link').value.trim();
+  if(!title||!email){toast('Vui lòng điền tên truyện và email!');return;}
+  // In production: gửi đến FormSpree / EmailJS / backend
+  const body = `Tác phẩm: ${title}%0ATác giả: ${author}%0AEmail: ${email}%0ALink: ${link}`;
+  window.open(`mailto:admin@mangazone.vn?subject=Gửi truyện: ${title}&body=${body}`);
+  toast('✅ Đã mở email! Hoặc liên hệ trực tiếp admin@mangazone.vn');
+}
+
+function goHome(){
+  closeDetail();closeReader();
+  document.getElementById('search-input').value='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== LOAD MORE =====
+async function loadMore() {
+  toast('Đang tải thêm...');
+  const data = await mdexFetch(`/manga?limit=18&offset=18&order[rating]=desc&includes[]=cover_art&contentRating[]=safe${currentGenreId?'&includedTags[]='+currentGenreId:''}`);
+  const more = data?.data?.map(parseManga)||[];
+  if(!more.length){toast('Không còn truyện nào nữa.');return;}
+  document.getElementById('grid-hot').innerHTML += more.map(mangaCard).join('');
+}
+
+// ===== KEYBOARD =====
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeReader();closeDetail();}
+  if(e.key==='Enter'&&document.activeElement===document.getElementById('search-input'))
+    doSearch(document.getElementById('search-input').value);
+});
+
+// ===== INIT =====
+loadHero();
+loadGrid();
+loadUpdated();
+loadRanking();
+</script>
+</body>
+</html>

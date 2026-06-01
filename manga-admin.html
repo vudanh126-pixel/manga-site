@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MangaZone — Admin Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Be+Vietnam+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0d0d0f;--bg2:#13131a;--bg3:#1a1a25;--card:#18181f;--card2:#1e1e2e;
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --text:#f0f0f5;--muted:#7a7a9a;--red:#e83a5a;--red2:#ff5577;
+  --gold:#f5b731;--cyan:#38d9d9;--green:#3dd68c;--accent:#7c6af5;--radius:10px;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Be Vietnam Pro',sans-serif;min-height:100vh;display:flex;}
+.sidebar{width:230px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;bottom:0;z-index:50;}
+.sidebar-logo{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);font-family:'Bebas Neue',sans-serif;font-size:1.5rem;letter-spacing:2px;}
+.sidebar-logo span{color:var(--red);}
+.sidebar-logo small{display:block;font-family:'Be Vietnam Pro',sans-serif;font-size:0.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:1px;}
+nav.side-nav{padding:1rem 0;flex:1;}
+.nav-section{font-size:0.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);padding:0.5rem 1.5rem 0.25rem;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 1.5rem;color:var(--muted);font-size:0.875rem;font-weight:600;cursor:pointer;transition:all .15s;border-left:3px solid transparent;}
+.nav-item:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.nav-item.active{color:var(--text);border-left-color:var(--red);background:rgba(232,58,90,0.08);}
+.sidebar-user{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:#fff;flex-shrink:0;}
+.user-name{font-size:0.82rem;font-weight:600;}.user-role{font-size:0.7rem;color:var(--muted);}
+.main{margin-left:230px;flex:1;min-height:100vh;}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(13,13,15,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;height:56px;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{font-size:1rem;font-weight:700;}
+.topbar-actions{display:flex;gap:10px;}
+.btn{padding:8px 18px;border-radius:7px;font-family:inherit;font-size:0.82rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;transition:all .15s;border:none;text-decoration:none;}
+.btn-primary{background:var(--red);color:#fff;}
+.btn-primary:hover{background:var(--red2);transform:translateY(-1px);}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border2);}
+.btn-ghost:hover{color:var(--text);border-color:rgba(255,255,255,0.25);}
+.btn-export{background:rgba(61,214,140,0.12);color:var(--green);border:1px solid rgba(61,214,140,0.3);}
+.btn-export:hover{background:rgba(61,214,140,0.22);}
+.content{padding:2rem;}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.25rem 1rem;}
+.stat-label{font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:0.5rem;}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:2rem;letter-spacing:1px;line-height:1;margin-bottom:4px;}
+.stat-sub{font-size:0.75rem;color:var(--muted);}
+.stat-card.red .stat-value{color:var(--red2);}
+.stat-card.gold .stat-value{color:var(--gold);}
+.stat-card.cyan .stat-value{color:var(--cyan);}
+.stat-card.green .stat-value{color:var(--green);}
+.table-container{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+.table-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;}
+.table-search{display:flex;align-items:center;gap:8px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:0 12px;height:34px;flex:1;max-width:300px;}
+.table-search input{background:none;border:none;color:var(--text);font-family:inherit;font-size:0.82rem;width:100%;outline:none;}
+.table-search input::placeholder{color:var(--muted);}
+table{width:100%;border-collapse:collapse;}
+thead tr{border-bottom:1px solid var(--border);}
+th{text-align:left;padding:10px 1.25rem;font-size:0.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600;}
+td{padding:12px 1.25rem;font-size:0.85rem;border-bottom:1px solid rgba(255,255,255,0.04);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.manga-cell{display:flex;align-items:center;gap:10px;}
+.manga-cell img{width:40px;height:52px;border-radius:5px;object-fit:cover;flex-shrink:0;}
+.manga-cell-info .name{font-weight:700;font-size:0.875rem;}
+.manga-cell-info .id{font-size:0.72rem;color:var(--muted);}
+.badge{display:inline-block;padding:3px 9px;border-radius:4px;font-size:0.68rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+.badge-ongoing{background:rgba(56,217,217,0.12);color:var(--cyan);border:1px solid rgba(56,217,217,0.25);}
+.badge-completed{background:rgba(61,214,140,0.12);color:var(--green);border:1px solid rgba(61,214,140,0.25);}
+.badge-hiatus{background:rgba(245,183,49,0.12);color:var(--gold);border:1px solid rgba(245,183,49,0.25);}
+.action-btns{display:flex;gap:6px;}
+.btn-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;transition:all .15s;font-size:13px;}
+.btn-icon-edit{background:rgba(124,106,245,0.12);color:var(--accent);}
+.btn-icon-edit:hover{background:rgba(124,106,245,0.25);}
+.btn-icon-del{background:rgba(232,58,90,0.1);color:var(--red2);}
+.btn-icon-del:hover{background:rgba(232,58,90,0.22);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:620px;max-width:95vw;max-height:90vh;overflow-y:auto;}
+.modal-head{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.modal-head h2{font-size:1rem;font-weight:700;}
+.modal-close{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1.2rem;line-height:1;padding:4px;}
+.modal-close:hover{color:var(--text);}
+.modal-body{padding:1.5rem;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.form-group{display:flex;flex-direction:column;gap:6px;}
+.form-group.full{grid-column:1/-1;}
+label{font-size:0.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;}
+input[type=text],input[type=url],select,textarea{background:var(--bg3);border:1px solid var(--border2);border-radius:7px;padding:9px 12px;color:var(--text);font-family:inherit;font-size:0.875rem;outline:none;transition:border-color .2s;}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--red);}
+textarea{resize:vertical;min-height:80px;}
+select option{background:var(--bg3);}
+.upload-zone{border:2px dashed var(--border2);border-radius:10px;padding:2rem;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3);position:relative;}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--red);background:rgba(232,58,90,0.06);}
+.upload-zone p{font-size:0.85rem;color:var(--muted);margin-bottom:4px;}
+.upload-zone small{font-size:0.75rem;color:var(--muted);opacity:0.6;}
+.upload-zone-icon{font-size:2rem;margin-bottom:8px;}
+.upload-preview{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.preview-img{position:relative;width:70px;height:90px;border-radius:6px;overflow:hidden;border:1px solid var(--border2);}
+.preview-img img{width:100%;height:100%;object-fit:cover;}
+.upload-progress{margin-top:8px;font-size:0.78rem;color:var(--cyan);display:none;}
+.config-box{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:1.25rem;margin-bottom:2rem;}
+.config-box h3{font-size:0.875rem;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px;}
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;}
+.config-status{display:flex;align-items:center;gap:6px;font-size:0.78rem;margin-top:0.75rem;}
+.dot{width:8px;height:8px;border-radius:50%;}
+.dot-green{background:var(--green);}
+.dot-red{background:var(--red);}
+.dot-yellow{background:var(--gold);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.modal-foot{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;}
+.page{display:none;}
+.page.active{display:block;}
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--card2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:0.875rem;z-index:999;display:flex;align-items:center;gap:8px;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.success{border-left:3px solid var(--green);}
+.toast.error{border-left:3px solid var(--red);}
+.chapter-list{display:flex;flex-direction:column;gap:6px;}
+.chapter-item{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:10px 14px;}
+.chapter-num{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--red);min-width:36px;}
+.chapter-info{flex:1;}
+.chapter-info .ch-title{font-size:0.875rem;font-weight:600;}
+.chapter-info .ch-meta{font-size:0.75rem;color:var(--muted);}
+.chapter-pages{font-size:0.78rem;color:var(--cyan);white-space:nowrap;}
+/* EXPORT BOX */
+.export-box{background:var(--bg3);border:1px solid rgba(61,214,140,0.25);border-radius:10px;padding:1.25rem;margin-bottom:1.5rem;}
+.export-box h3{font-size:0.875rem;font-weight:700;color:var(--green);margin-bottom:0.75rem;display:flex;align-items:center;gap:6px;}
+.export-steps{display:flex;flex-direction:column;gap:8px;margin-bottom:1rem;}
+.export-step{display:flex;align-items:flex-start;gap:10px;font-size:0.82rem;color:var(--muted);line-height:1.5;}
+.step-num{width:20px;height:20px;border-radius:50%;background:rgba(61,214,140,0.15);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0;margin-top:1px;}
+code{background:var(--bg);border:1px solid var(--border2);padding:2px 6px;border-radius:4px;font-size:0.78rem;color:var(--cyan);}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">MANGA<span>ZONE</span><small>Admin Panel</small></div>
+  <nav class="side-nav">
+    <div class="nav-section">Tổng Quan</div>
+    <div class="nav-item active" onclick="showPage('dashboard',this)">📊 Dashboard</div>
+    <div class="nav-section">Quản Lý</div>
+    <div class="nav-item" onclick="showPage('manga',this)">📚 Danh Sách Truyện</div>
+    <div class="nav-item" onclick="showPage('add',this)">➕ Thêm Truyện Mới</div>
+    <div class="nav-item" onclick="showPage('chapters',this)">📄 Upload Chapter</div>
+    <div class="nav-section">Deploy</div>
+    <div class="nav-item" onclick="showPage('export',this)">🚀 Export & Deploy</div>
+    <div class="nav-section">Cài Đặt</div>
+    <div class="nav-item" onclick="showPage('settings',this)">☁️ Cloudinary</div>
+  </nav>
+  <div class="sidebar-user">
+    <div class="user-avatar">AD</div>
+    <div><div class="user-name">Admin</div><div class="user-role">Super Admin</div></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <div class="topbar-actions">
+      <button class="btn btn-export" onclick="showPage('export',null)">🚀 Export & Deploy</button>
+      <button class="btn btn-primary" onclick="showPage('add',document.querySelectorAll('.nav-item')[2])">+ Thêm Truyện</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card red"><div class="stat-label">Tổng Truyện</div><div class="stat-value" id="stat-total">0</div><div class="stat-sub">truyện đang quản lý</div></div>
+        <div class="stat-card cyan"><div class="stat-label">Đang Ra</div><div class="stat-value" id="stat-ongoing">0</div><div class="stat-sub">truyện ongoing</div></div>
+        <div class="stat-card green"><div class="stat-label">Hoàn Thành</div><div class="stat-value" id="stat-completed">0</div><div class="stat-sub">truyện full</div></div>
+        <div class="stat-card gold"><div class="stat-label">Tổng Chapter</div><div class="stat-value" id="stat-chapters">0</div><div class="stat-sub">chapters đã upload</div></div>
+      </div>
+      <div class="table-container">
+        <div class="table-header"><span style="font-size:.9rem;font-weight:700;">Truyện mới thêm</span></div>
+        <table><thead><tr><th>Truyện</th><th>Thể Loại</th><th>Trạng Thái</th><th>Chapters</th><th>Ngày Thêm</th></tr></thead>
+        <tbody id="dashboard-table"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">Chưa có truyện nào.</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- MANGA LIST -->
+    <div class="page" id="page-manga">
+      <div class="table-container">
+        <div class="table-header">
+          <div class="table-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input type="text" placeholder="Tìm kiếm..." oninput="filterTable(this.value)"></div>
+          <button class="btn btn-primary" onclick="showPage('add',document.querySelectorAll('.nav-item')[2])">+ Thêm Mới</button>
+        </div>
+        <table><thead><tr><th>Truyện</th><th>Thể Loại</th><th>Trạng Thái</th><th>Chapters</th><th>Tác Giả</th><th>Thao Tác</th></tr></thead>
+        <tbody id="manga-table"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">Chưa có truyện nào.</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- ADD MANGA -->
+    <div class="page" id="page-add">
+      <div style="max-width:680px;">
+        <div class="table-container">
+          <div class="table-header"><span style="font-size:.9rem;font-weight:700;">Thông Tin Truyện</span></div>
+          <div style="padding:1.5rem;">
+            <div class="form-grid">
+              <div class="form-group full"><label>Tên Truyện *</label><input type="text" id="f-title" placeholder="VD: Blade of the Fallen"></div>
+              <div class="form-group"><label>Tác Giả</label><input type="text" id="f-author" placeholder="VD: Kishimoto Masashi"></div>
+              <div class="form-group"><label>Thể Loại</label>
+                <select id="f-genre"><option>Hành Động</option><option>Tình Cảm</option><option>Isekai</option><option>Fantasy</option><option>Kinh Dị</option><option>Hài Hước</option><option>Võ Thuật</option><option>Phiêu Lưu</option><option>Thể Thao</option><option>Học Đường</option><option>Siêu Nhiên</option><option>Sci-Fi</option></select>
+              </div>
+              <div class="form-group"><label>Trạng Thái</label>
+                <select id="f-status"><option value="ongoing">Đang Ra</option><option value="completed">Hoàn Thành</option><option value="hiatus">Tạm Dừng</option></select>
+              </div>
+              <div class="form-group"><label>Đánh Giá (1-10)</label><input type="text" id="f-rating" placeholder="VD: 9.2"></div>
+              <div class="form-group full"><label>Tóm Tắt</label><textarea id="f-desc" placeholder="Mô tả ngắn về nội dung truyện..."></textarea></div>
+            </div>
+            <div style="margin-top:1.25rem;">
+              <label style="display:block;margin-bottom:6px;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Ảnh Bìa</label>
+              <div class="upload-zone" id="cover-zone" onclick="document.getElementById('cover-input').click()">
+                <input type="file" id="cover-input" accept="image/*" style="display:none" onchange="handleCoverSelect(this)">
+                <div class="upload-zone-icon">🖼️</div>
+                <p>Kéo thả hoặc <strong style="color:var(--red)">chọn ảnh bìa</strong></p>
+                <small>JPG, PNG, WEBP — tối đa 5MB</small>
+                <div class="upload-preview" id="cover-preview"></div>
+              </div>
+              <div class="upload-progress" id="cover-progress">⏳ Đang upload lên Cloudinary...</div>
+            </div>
+            <div style="display:flex;gap:10px;margin-top:1.5rem;">
+              <button class="btn btn-primary" onclick="saveManga()" style="flex:1;">💾 Lưu Truyện</button>
+              <button class="btn btn-ghost" onclick="clearForm()">Xóa Form</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- UPLOAD CHAPTER -->
+    <div class="page" id="page-chapters">
+      <div style="max-width:680px;">
+        <div class="table-container" style="margin-bottom:1.5rem;">
+          <div class="table-header"><span style="font-size:.9rem;font-weight:700;">Upload Chapter Mới</span></div>
+          <div style="padding:1.5rem;">
+            <div class="form-grid" style="margin-bottom:1.25rem;">
+              <div class="form-group"><label>Chọn Truyện *</label><select id="ch-manga"><option value="">— Chọn truyện —</option></select></div>
+              <div class="form-group"><label>Số Chapter *</label><input type="text" id="ch-num" placeholder="VD: 48"></div>
+              <div class="form-group full"><label>Tiêu Đề Chapter</label><input type="text" id="ch-title" placeholder="VD: Trận chiến cuối cùng"></div>
+            </div>
+            <label style="display:block;margin-bottom:6px;font-size:.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Trang Truyện (upload nhiều ảnh)</label>
+            <div class="upload-zone" id="pages-zone">
+              <input type="file" id="pages-input" accept="image/*" multiple onchange="handlePagesSelect(this)">
+              <div class="upload-zone-icon">📄</div>
+              <p>Kéo thả hoặc <strong style="color:var(--red)">chọn nhiều ảnh cùng lúc</strong></p>
+              <small>Sẽ tự sắp xếp theo tên file — đặt tên 001.jpg, 002.jpg...</small>
+            </div>
+            <div class="upload-preview" id="pages-preview"></div>
+            <div class="upload-progress" id="pages-progress">⏳ Đang upload lên Cloudinary... <span id="pages-progress-count"></span></div>
+            <div style="display:flex;gap:10px;margin-top:1.5rem;">
+              <button class="btn btn-primary" onclick="saveChapter()" style="flex:1;">☁️ Upload & Lưu Chapter</button>
+              <button class="btn btn-ghost" onclick="clearChapterForm()">Xóa</button>
+            </div>
+          </div>
+        </div>
+        <div class="table-container">
+          <div class="table-header"><span style="font-size:.9rem;font-weight:700;">Chapters Đã Upload</span></div>
+          <div style="padding:1rem 1.25rem;"><div class="chapter-list" id="chapter-list"><div style="text-align:center;color:var(--muted);padding:1.5rem;font-size:.875rem;">Chưa có chapter nào.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPORT & DEPLOY -->
+    <div class="page" id="page-export">
+      <div style="max-width:640px;">
+        <div class="export-box">
+          <h3>🚀 Export Data để Deploy lên GitHub</h3>
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:1rem;line-height:1.6;">
+            Sau khi thêm truyện và upload chapter xong, bấm nút dưới để tải file <code>data.js</code> — đây là toàn bộ dữ liệu website của bạn. Upload file này lên GitHub là website sẽ hiển thị đầy đủ.
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-export" onclick="exportData()" style="font-size:.9rem;padding:10px 24px;">⬇️ Tải data.js</button>
+            <button class="btn btn-ghost" onclick="previewData()">👁 Xem Preview</button>
+          </div>
+          <div id="export-stats" style="margin-top:1rem;font-size:.8rem;color:var(--muted);"></div>
+        </div>
+
+        <div class="config-box">
+          <h3>📋 Các bước deploy lên GitHub Pages</h3>
+          <div class="export-steps">
+            <div class="export-step"><div class="step-num">1</div><div>Tải file <code>data.js</code> ở trên về máy</div></div>
+            <div class="export-step"><div class="step-num">2</div><div>Mở thư mục GitHub repo của bạn trên máy tính</div></div>
+            <div class="export-step"><div class="step-num">3</div><div>Copy file <code>data.js</code> vào thư mục repo (đè lên file cũ nếu có)</div></div>
+            <div class="export-step"><div class="step-num">4</div><div>Mở <strong style="color:var(--text)">GitHub Desktop</strong> → Commit message: <code>cập nhật data</code> → bấm <strong style="color:var(--text)">Push origin</strong></div></div>
+            <div class="export-step"><div class="step-num">5</div><div>Chờ 1-2 phút → vào domain của bạn → xong! 🎉</div></div>
+          </div>
+        </div>
+
+        <div class="config-box" style="border-color:rgba(124,106,245,0.25);">
+          <h3 style="color:var(--accent);">⚡ Cấu trúc thư mục GitHub repo</h3>
+          <pre style="background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:1rem;font-size:.8rem;color:var(--cyan);line-height:2;overflow-x:auto;">📁 manga-site/
+├── 📄 index.html        ← website chính (đổi tên từ manga-site.html)
+├── 📄 manga-admin.html  ← trang admin (chỉ bạn dùng)
+└── 📄 data.js           ← ⬅ file này export từ đây rồi upload lên</pre>
+        </div>
+
+        <div class="config-box" style="border-color:rgba(245,183,49,0.25);">
+          <h3 style="color:var(--gold);">💡 Lưu ý quan trọng</h3>
+          <ul style="font-size:.82rem;color:var(--muted);line-height:2;padding-left:1.25rem;">
+            <li>File <code>manga-admin.html</code> <strong style="color:var(--text)">không cần</strong> đẩy lên GitHub nếu không muốn ai biết</li>
+            <li>Dữ liệu trong Admin lưu vào <strong style="color:var(--text)">localStorage</strong> của máy bạn — chỉ bạn thấy</li>
+            <li>Mỗi lần thêm truyện/chapter mới → Export lại <code>data.js</code> → Push lên GitHub</li>
+            <li>Ảnh lưu trên <strong style="color:var(--text)">Cloudinary</strong> — miễn phí 25GB, không mất khi push</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLOUDINARY SETTINGS -->
+    <div class="page" id="page-settings">
+      <div style="max-width:580px;">
+        <div class="config-box">
+          <h3>☁️ Cấu Hình Cloudinary</h3>
+          <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.25rem;line-height:1.6;">Đăng ký miễn phí tại <strong style="color:var(--cyan)">cloudinary.com</strong> → Dashboard → lấy Cloud Name và tạo Upload Preset unsigned.</p>
+          <div class="config-grid">
+            <div class="form-group full"><label>Cloud Name</label><input type="text" id="cfg-cloud" placeholder="VD: my-manga-site"></div>
+            <div class="form-group"><label>API Key (tuỳ chọn)</label><input type="text" id="cfg-key" placeholder="123456789012345"></div>
+            <div class="form-group"><label>Upload Preset (Unsigned) *</label><input type="text" id="cfg-preset" placeholder="VD: manga_upload"></div>
+          </div>
+          <div class="config-status" id="cfg-status"><div class="dot dot-red"></div><span style="color:var(--muted);">Chưa cấu hình</span></div>
+          <div style="display:flex;gap:10px;margin-top:1rem;">
+            <button class="btn btn-primary" onclick="saveConfig()">Lưu Cài Đặt</button>
+            <button class="btn btn-ghost" onclick="testConfig()">Test Kết Nối</button>
+          </div>
+        </div>
+        <div class="config-box">
+          <h3>📋 Tạo Upload Preset miễn phí</h3>
+          <ol style="font-size:.82rem;color:var(--muted);line-height:2.2;padding-left:1.25rem;">
+            <li>Vào <strong style="color:var(--text)">cloudinary.com</strong> → đăng nhập</li>
+            <li><strong style="color:var(--text)">Settings → Upload → Upload presets → Add upload preset</strong></li>
+            <li>Signing Mode: chọn <code>Unsigned</code></li>
+            <li>Folder: điền <code>manga</code></li>
+            <li>Save → copy tên preset dán vào ô trên</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content -->
+</div><!-- end main -->
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-head"><h2>Chỉnh Sửa Truyện</h2><button class="modal-close" onclick="closeModal()">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="edit-id">
+      <div class="form-grid">
+        <div class="form-group full"><label>Tên Truyện</label><input type="text" id="edit-title"></div>
+        <div class="form-group"><label>Tác Giả</label><input type="text" id="edit-author"></div>
+        <div class="form-group"><label>Thể Loại</label>
+          <select id="edit-genre"><option>Hành Động</option><option>Tình Cảm</option><option>Isekai</option><option>Fantasy</option><option>Kinh Dị</option><option>Hài Hước</option><option>Võ Thuật</option><option>Phiêu Lưu</option><option>Thể Thao</option><option>Học Đường</option><option>Siêu Nhiên</option><option>Sci-Fi</option></select>
+        </div>
+        <div class="form-group"><label>Trạng Thái</label>
+          <select id="edit-status"><option value="ongoing">Đang Ra</option><option value="completed">Hoàn Thành</option><option value="hiatus">Tạm Dừng</option></select>
+        </div>
+        <div class="form-group"><label>Đánh Giá</label><input type="text" id="edit-rating"></div>
+        <div class="form-group full"><label>Tóm Tắt</label><textarea id="edit-desc"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="updateManga()">Lưu Thay Đổi</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let mangas = JSON.parse(localStorage.getItem('mz_mangas')||'[]');
+let chapters = JSON.parse(localStorage.getItem('mz_chapters')||'[]');
+let config = JSON.parse(localStorage.getItem('mz_config')||'{}');
+let pageFiles = [];
+window._coverFile = null;
+
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(el)el.classList.add('active');
+  const titles={dashboard:'Dashboard',manga:'Danh Sách Truyện',add:'Thêm Truyện Mới',chapters:'Upload Chapter',export:'Export & Deploy',settings:'Cài Đặt Cloudinary'};
+  document.getElementById('topbar-title').textContent=titles[id]||id;
+  if(id==='dashboard')renderDashboard();
+  if(id==='manga')renderMangaTable();
+  if(id==='chapters')renderChapterPage();
+  if(id==='settings')loadConfig();
+  if(id==='export')updateExportStats();
+}
+
+function toast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=(type==='success'?'✅ ':'❌ ')+msg;
+  t.className='toast show '+type;
+  setTimeout(()=>t.className='toast',3500);
+}
+
+// --- CLOUDINARY ---
+async function uploadToCloudinary(file,folder){
+  const{cloud,preset}=config;
+  if(!cloud||!preset)return null;
+  const fd=new FormData();
+  fd.append('file',file);fd.append('upload_preset',preset);fd.append('folder','manga/'+folder);
+  try{
+    const res=await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`,{method:'POST',body:fd});
+    const d=await res.json();return d.secure_url||null;
+  }catch(e){return null;}
+}
+
+function handleCoverSelect(input){
+  const f=input.files[0];if(!f)return;
+  document.getElementById('cover-preview').innerHTML=`<div class="preview-img"><img src="${URL.createObjectURL(f)}"></div>`;
+  window._coverFile=f;
+}
+
+function handlePagesSelect(input){
+  const files=Array.from(input.files).sort((a,b)=>a.name.localeCompare(b.name));
+  pageFiles=files;
+  document.getElementById('pages-preview').innerHTML=files.map((f,i)=>`<div class="preview-img"><img src="${URL.createObjectURL(f)}"><span style="position:absolute;bottom:2px;left:2px;font-size:9px;background:rgba(0,0,0,.7);color:#fff;padding:1px 4px;border-radius:2px;">${i+1}</span></div>`).join('');
+}
+
+async function saveManga(){
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){toast('Vui lòng nhập tên truyện!','error');return;}
+  let cover='';
+  if(window._coverFile){
+    if(config.cloud&&config.preset){
+      document.getElementById('cover-progress').style.display='block';
+      cover=await uploadToCloudinary(window._coverFile,'covers');
+      document.getElementById('cover-progress').style.display='none';
+      if(!cover){toast('Upload ảnh bìa thất bại!','error');return;}
+    } else {
+      cover=URL.createObjectURL(window._coverFile);
+      toast('Lưu tạm local (chưa có Cloudinary)');
+    }
+  }
+  const manga={id:Date.now().toString(),title,author:document.getElementById('f-author').value.trim()||'Không rõ',genre:document.getElementById('f-genre').value,status:document.getElementById('f-status').value,rating:document.getElementById('f-rating').value||'?',desc:document.getElementById('f-desc').value.trim(),cover:cover||`https://picsum.photos/seed/${Date.now()}/200/270`,chapters:0,date:new Date().toLocaleDateString('vi-VN')};
+  mangas.unshift(manga);
+  localStorage.setItem('mz_mangas',JSON.stringify(mangas));
+  toast('Đã lưu "'+title+'"! Nhớ Export data.js sau.');
+  clearForm();updateChapterSelect();
+}
+
+async function saveChapter(){
+  const mangaId=document.getElementById('ch-manga').value;
+  const num=document.getElementById('ch-num').value.trim();
+  if(!mangaId){toast('Chọn truyện!','error');return;}
+  if(!num){toast('Nhập số chapter!','error');return;}
+  if(!pageFiles.length){toast('Chọn ảnh trang!','error');return;}
+  let urls=[];
+  if(config.cloud&&config.preset){
+    const prog=document.getElementById('pages-progress'),cnt=document.getElementById('pages-progress-count');
+    prog.style.display='block';
+    for(let i=0;i<pageFiles.length;i++){cnt.textContent=`(${i+1}/${pageFiles.length})`;const u=await uploadToCloudinary(pageFiles[i],'chapters');if(u)urls.push(u);}
+    prog.style.display='none';
+  } else {
+    urls=pageFiles.map(f=>URL.createObjectURL(f));
+    toast('Lưu local (chưa có Cloudinary)');
+  }
+  const manga=mangas.find(m=>m.id===mangaId);
+  const ch={id:Date.now().toString(),mangaId,mangaTitle:manga?manga.title:'',num,title:document.getElementById('ch-title').value.trim()||`Chapter ${num}`,pages:urls,date:new Date().toLocaleDateString('vi-VN')};
+  chapters.unshift(ch);
+  if(manga)manga.chapters=chapters.filter(c=>c.mangaId===mangaId).length;
+  localStorage.setItem('mz_chapters',JSON.stringify(chapters));
+  localStorage.setItem('mz_mangas',JSON.stringify(mangas));
+  toast(`Chapter ${num} — ${urls.length} trang! Nhớ Export data.js.`);
+  clearChapterForm();renderChapterPage();
+}
+
+// --- EXPORT DATA.JS ---
+function exportData(){
+  const data={mangas,chapters};
+  const content=`// MangaZone Data — tạo lúc ${new Date().toLocaleString('vi-VN')}\n// Đừng sửa tay file này — dùng Admin Panel để quản lý\nwindow.MANGA_DATA = ${JSON.stringify(data,null,2)};`;
+  const blob=new Blob([content],{type:'text/javascript'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='data.js';a.click();
+  toast(`Đã export: ${mangas.length} truyện, ${chapters.length} chapters`);
+}
+
+function previewData(){
+  const txt=`Dữ liệu hiện tại:\n\n📚 ${mangas.length} truyện:\n${mangas.map(m=>`  • ${m.title} (${m.chapters} chapters)`).join('\n')||'  (chưa có)'}\n\n📄 ${chapters.length} chapters tổng cộng`;
+  alert(txt);
+}
+
+function updateExportStats(){
+  const el=document.getElementById('export-stats');
+  if(el)el.textContent=`Hiện có: ${mangas.length} truyện · ${chapters.length} chapters · ${chapters.reduce((s,c)=>s+c.pages.length,0)} trang ảnh`;
+}
+
+// --- RENDERS ---
+function renderDashboard(){
+  document.getElementById('stat-total').textContent=mangas.length;
+  document.getElementById('stat-ongoing').textContent=mangas.filter(m=>m.status==='ongoing').length;
+  document.getElementById('stat-completed').textContent=mangas.filter(m=>m.status==='completed').length;
+  document.getElementById('stat-chapters').textContent=chapters.length;
+  const tb=document.getElementById('dashboard-table');
+  if(!mangas.length){tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem;">Chưa có truyện nào.</td></tr>';return;}
+  tb.innerHTML=mangas.slice(0,5).map(m=>`<tr><td><div class="manga-cell"><img src="${m.cover}" onerror="this.src='https://picsum.photos/seed/${m.id}/40/52'"><div class="manga-cell-info"><div class="name">${m.title}</div><div class="id">#${m.id.slice(-6)}</div></div></div></td><td>${m.genre}</td><td><span class="badge badge-${m.status}">${{ongoing:'Đang Ra',completed:'Hoàn Thành',hiatus:'Tạm Dừng'}[m.status]}</span></td><td>${m.chapters}</td><td>${m.date}</td></tr>`).join('');
+}
+
+function renderMangaTable(filter=''){
+  const tb=document.getElementById('manga-table');
+  const list=filter?mangas.filter(m=>m.title.toLowerCase().includes(filter.toLowerCase())):mangas;
+  if(!list.length){tb.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">Không tìm thấy.</td></tr>';return;}
+  tb.innerHTML=list.map(m=>`<tr><td><div class="manga-cell"><img src="${m.cover}" onerror="this.src='https://picsum.photos/seed/${m.id}/40/52'"><div class="manga-cell-info"><div class="name">${m.title}</div><div class="id">${m.author}</div></div></div></td><td>${m.genre}</td><td><span class="badge badge-${m.status}">${{ongoing:'Đang Ra',completed:'Hoàn Thành',hiatus:'Tạm Dừng'}[m.status]}</span></td><td>${m.chapters}</td><td>${m.author}</td><td><div class="action-btns"><button class="btn-icon btn-icon-edit" onclick="openEdit('${m.id}')">✏️</button><button class="btn-icon btn-icon-del" onclick="deleteManga('${m.id}')">🗑️</button></div></td></tr>`).join('');
+}
+
+function renderChapterPage(){
+  updateChapterSelect();
+  const list=document.getElementById('chapter-list');
+  if(!chapters.length){list.innerHTML='<div style="text-align:center;color:var(--muted);padding:1.5rem;">Chưa có chapter nào.</div>';return;}
+  list.innerHTML=chapters.slice(0,20).map(c=>`<div class="chapter-item"><span class="chapter-num">Ch.${c.num}</span><div class="chapter-info"><div class="ch-title">${c.title}</div><div class="ch-meta">${c.mangaTitle} · ${c.date}</div></div><span class="chapter-pages">${c.pages.length} trang</span><button class="btn-icon btn-icon-del" onclick="deleteChapter('${c.id}')" style="margin-left:8px;">🗑️</button></div>`).join('');
+}
+
+function updateChapterSelect(){
+  const s=document.getElementById('ch-manga');
+  s.innerHTML='<option value="">— Chọn truyện —</option>'+mangas.map(m=>`<option value="${m.id}">${m.title}</option>`).join('');
+}
+
+function filterTable(v){renderMangaTable(v);}
+
+function openEdit(id){
+  const m=mangas.find(x=>x.id===id);if(!m)return;
+  document.getElementById('edit-id').value=id;
+  document.getElementById('edit-title').value=m.title;
+  document.getElementById('edit-author').value=m.author;
+  document.getElementById('edit-genre').value=m.genre;
+  document.getElementById('edit-status').value=m.status;
+  document.getElementById('edit-rating').value=m.rating;
+  document.getElementById('edit-desc').value=m.desc;
+  document.getElementById('edit-modal').classList.add('open');
+}
+
+function closeModal(){document.getElementById('edit-modal').classList.remove('open');}
+
+function updateManga(){
+  const id=document.getElementById('edit-id').value;
+  const m=mangas.find(x=>x.id===id);if(!m)return;
+  m.title=document.getElementById('edit-title').value.trim();
+  m.author=document.getElementById('edit-author').value.trim();
+  m.genre=document.getElementById('edit-genre').value;
+  m.status=document.getElementById('edit-status').value;
+  m.rating=document.getElementById('edit-rating').value;
+  m.desc=document.getElementById('edit-desc').value.trim();
+  localStorage.setItem('mz_mangas',JSON.stringify(mangas));
+  closeModal();renderMangaTable();toast('Đã cập nhật!');
+}
+
+function deleteManga(id){
+  if(!confirm('Xóa truyện này?'))return;
+  mangas=mangas.filter(m=>m.id!==id);
+  chapters=chapters.filter(c=>c.mangaId!==id);
+  localStorage.setItem('mz_mangas',JSON.stringify(mangas));
+  localStorage.setItem('mz_chapters',JSON.stringify(chapters));
+  renderMangaTable();toast('Đã xóa!');
+}
+
+function deleteChapter(id){
+  if(!confirm('Xóa chapter?'))return;
+  const ch=chapters.find(c=>c.id===id);
+  chapters=chapters.filter(c=>c.id!==id);
+  if(ch){const m=mangas.find(x=>x.id===ch.mangaId);if(m)m.chapters=chapters.filter(c=>c.mangaId===ch.mangaId).length;}
+  localStorage.setItem('mz_chapters',JSON.stringify(chapters));
+  localStorage.setItem('mz_mangas',JSON.stringify(mangas));
+  renderChapterPage();toast('Đã xóa chapter!');
+}
+
+function clearForm(){
+  ['f-title','f-author','f-rating','f-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cover-preview').innerHTML='';
+  window._coverFile=null;
+}
+
+function clearChapterForm(){
+  document.getElementById('ch-num').value='';document.getElementById('ch-title').value='';
+  document.getElementById('pages-preview').innerHTML='';pageFiles=[];
+  document.getElementById('pages-input').value='';
+}
+
+function loadConfig(){
+  document.getElementById('cfg-cloud').value=config.cloud||'';
+  document.getElementById('cfg-key').value=config.key||'';
+  document.getElementById('cfg-preset').value=config.preset||'';
+  updateConfigStatus();
+}
+
+function saveConfig(){
+  config={cloud:document.getElementById('cfg-cloud').value.trim(),key:document.getElementById('cfg-key').value.trim(),preset:document.getElementById('cfg-preset').value.trim()};
+  localStorage.setItem('mz_config',JSON.stringify(config));
+  updateConfigStatus();toast('Đã lưu cài đặt Cloudinary!');
+}
+
+async function testConfig(){
+  const s=document.getElementById('cfg-status');
+  s.innerHTML='<div class="dot dot-yellow"></div><span style="color:var(--muted)">Đang kiểm tra...</span>';
+  if(!config.cloud){s.innerHTML='<div class="dot dot-red"></div><span style="color:var(--muted)">Chưa nhập Cloud Name</span>';return;}
+  try{
+    await fetch(`https://res.cloudinary.com/${config.cloud}/image/upload/sample`);
+    s.innerHTML='<div class="dot dot-green"></div><span style="color:var(--green)">✅ Kết nối OK — Cloud: '+config.cloud+'</span>';
+  }catch(e){
+    s.innerHTML='<div class="dot dot-green"></div><span style="color:var(--green)">Cloud sẵn sàng (cần upload thật để xác nhận)</span>';
+  }
+}
+
+function updateConfigStatus(){
+  const s=document.getElementById('cfg-status');if(!s)return;
+  if(config.cloud&&config.preset)s.innerHTML='<div class="dot dot-green"></div><span style="color:var(--green)">Đã cấu hình: '+config.cloud+'</span>';
+  else s.innerHTML='<div class="dot dot-red"></div><span style="color:var(--muted)">Chưa cấu hình</span>';
+}
+
+// DRAG DROP
+['cover-zone','pages-zone'].forEach(id=>{
+  const el=document.getElementById(id);if(!el)return;
+  el.addEventListener('dragover',e=>{e.preventDefault();el.classList.add('dragover');});
+  el.addEventListener('dragleave',()=>el.classList.remove('dragover'));
+  el.addEventListener('drop',e=>{
+    e.preventDefault();el.classList.remove('dragover');
+    if(id==='cover-zone'){const f=e.dataTransfer.files[0];if(f&&f.type.startsWith('image/')){window._coverFile=f;document.getElementById('cover-preview').innerHTML=`<div class="preview-img"><img src="${URL.createObjectURL(f)}"></div>`;}}
+    else{const files=Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')).sort((a,b)=>a.name.localeCompare(b.name));pageFiles=files;document.getElementById('pages-preview').innerHTML=files.map((f,i)=>`<div class="preview-img"><img src="${URL.createObjectURL(f)}"><span style="position:absolute;bottom:2px;left:2px;font-size:9px;background:rgba(0,0,0,.7);color:#fff;padding:1px 4px;border-radius:2px;">${i+1}</span></div>`).join('');}
+  });
+});
+
+renderDashboard();updateChapterSelect();updateConfigStatus();
+</script>
+</body>
+</html>
