@@ -325,9 +325,9 @@ footer p{color:var(--muted);font-size:.8rem;line-height:1.8;}
 
 <script>
 // ===== CONFIG =====
-const PROXY = 'https://api.allorigins.win/get?url=';
-const MDEX = 'https://api.mangadex.org';
 const COVER_BASE = 'https://uploads.mangadex.org/covers';
+// Dùng corsproxy.io — hỗ trợ CORS tốt nhất cho github.io
+const MDEX_PROXY = 'https://corsproxy.io/?https://api.mangadex.org';
 
 // Genre ID map MangaDex
 const GENRE_IDS = {
@@ -366,11 +366,21 @@ function toast(msg, dur=2500) {
 
 // ===== FETCH MANGADEX =====
 async function mdexFetch(path) {
-  try {
-    const r = await fetch(MDEX + path);
-    if(!r.ok) throw new Error('HTTP '+r.status);
-    return await r.json();
-  } catch(e) { console.warn('MangaDex fetch error:', e); return null; }
+  const urls = [
+    `https://corsproxy.io/?https://api.mangadex.org${path}`,
+    `https://api.codetabs.com/v1/proxy?quest=https://api.mangadex.org${path}`,
+    `https://thingproxy.freeboard.io/fetch/https://api.mangadex.org${path}`,
+  ];
+  for(const url of urls) {
+    try {
+      const r = await fetch(url);
+      if(!r.ok) continue;
+      const text = await r.text();
+      const data = JSON.parse(text);
+      if(data.result === 'ok' || data.data) return data;
+    } catch(e) { continue; }
+  }
+  return null;
 }
 
 function getCoverUrl(mangaId, coverId, filename) {
